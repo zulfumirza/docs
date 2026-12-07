@@ -85,7 +85,11 @@
             "groups": [
               {
                 "group": "Netle",
-                "pages": []
+                "pages": [
+                  "tr/netle/genel-bakis",
+                  "tr/netle/mimari",
+                  "tr/netle/podcast"
+                ]
               }
             ]
           }

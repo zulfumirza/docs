@@ -1,0 +1,35 @@
+---
+title: "Konu podcast'leri"
+description: "ElevenLabs ile iki sunuculu Türkçe konu podcast'inin nasıl üretildiği, saklandığı ve ayarlandığı."
+keywords: ["netle", "podcast", "elevenlabs", "edge function"]
+icon: "microphone"
+---
+
+Her konunun sayfasında bir "Konu podcast'i" kutusu bulunur. Öğrenci **Oluştur**'a bastığında iki sunucu konuyu yaklaşık 3 dakikalık bir sohbetle anlatır.
+
+## Nasıl çalışır
+
+<Steps>
+  <Step title="İstek">Uygulama `podcast` edge function'ını `{ action: "create", lesson_id }` ile çağırır.</Step>
+  <Step title="Önbellek">Bu konunun podcast'i daha önce üretildiyse ya da üretiliyorsa yeni üretim yapılmaz, öğrenci aynı kayda bağlanır.</Step>
+  <Step title="Üretim">Yoksa ElevenLabs `POST /v1/studio/podcasts` çağrılır: `conversation` modu, `eleven_multilingual_v2` modeli, Türkçe dil, kısa süre.</Step>
+  <Step title="Durum">Uygulama 8 saniyede bir `{ action: "status", podcast_id }` ile sorar. Proje bitince son snapshot MP3 olarak indirilir ve `podcasts/lessons/<lesson_id>.mp3` yoluna yüklenir.</Step>
+  <Step title="Dinleme">Ses dosyası bir saatlik imzalı bağlantıyla çalınır.</Step>
+</Steps>
+
+## Maliyet kontrolü
+
+- Her konu yalnızca bir kez üretilir; sonraki öğrenciler aynı dosyayı dinler.
+- Bir kullanıcı 24 saatte en fazla 5 podcast isteği gönderebilir.
+
+## Ayarlar
+
+Edge function şu gizli değişkenleri okur (Supabase › Edge Functions › Secrets):
+
+| Değişken | Gerekli | Açıklama |
+| --- | --- | --- |
+| `ELEVENLABS_API_KEY` | Evet | ElevenLabs API anahtarı |
+| `ELEVENLABS_HOST_VOICE_ID` | Hayır | Sunucu sesi. Varsayılan ElevenLabs'in hazır seslerinden biri |
+| `ELEVENLABS_GUEST_VOICE_ID` | Hayır | Konuk sesi. Varsayılan ElevenLabs'in hazır seslerinden biri |
+
+<Warning>`ELEVENLABS_API_KEY` tanımlı değilse podcast oluşturma "başlatılamadı" hatası verir.</Warning>
