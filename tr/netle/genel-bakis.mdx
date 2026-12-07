@@ -1,0 +1,55 @@
+---
+title: "Netle'ye genel bakış"
+sidebarTitle: "Genel bakış"
+description: "YKS öğrencileri için ders yolu, süreli düellolar ve konu podcast'leri sunan mobil öncelikli web uygulaması."
+keywords: ["netle", "yks", "tyt", "uygulama"]
+icon: "graduation-cap"
+---
+
+Netle, YKS'ye hazırlanan öğrenciler için mobil öncelikli bir web uygulamasıdır. Uygulama [netle.gurlabs.com](https://netle.gurlabs.com) adresinde yayındadır, kaynak kodu [zulfumirza/netle-web](https://github.com/zulfumirza/netle-web) deposundadır.
+
+## Ekranlar
+
+| Sekme | Ne yapar |
+| --- | --- |
+| Çalış | Ünite ünite ilerleyen ders yolu ve haftanın konularını 5 güne bölen günlük plan |
+| Kütüphane | Soru bankaları, konu podcast'leri ve yalnızca cihazda saklanan PDF'ler |
+| Düello | Bota karşı 3 dakikalık süreli düello, kupa ve arena sistemi |
+| Lig | Bu hafta toplanan XP'ye göre sıralama, her Pazartesi sıfırlanır |
+| Profil | Seri, kupa, bitirilen ders sayısı ve hedef bölüm |
+
+## Onboarding
+
+Yeni kullanıcı şu adımlardan geçer:
+
+<Steps>
+  <Step title="İsim">Lig sıralamasında görünecek ad.</Step>
+  <Step title="Sınıf ve alan">9–12. sınıf veya mezun; Sayısal, Eşit Ağırlık, Sözel veya Dil.</Step>
+  <Step title="Hedef bölüm">`programs` tablosundan arama ya da serbest metin. Hedef netler programdan gelir veya kullanıcı YÖK Atlas'tan bakıp yazar.</Step>
+  <Step title="Seviye sınavı">Sınıfa göre işlenmiş ünitelerden, her dersten en fazla 6 soru. Doğru bilinen konular "geçildi" sayılır.</Step>
+</Steps>
+
+## Ders akışı
+
+Bir konuya başlayan öğrenci önce konu videosunu görür (`lessons.video_url`). Videoyu izlediğini söylerse 5 kontrol sorusu "video kontrol soruları" olarak, videoyu geçerse aynı sorular "ders soruları" olarak gelir. Sonuç sunucuda `complete_lesson` fonksiyonuyla hesaplanır:
+
+| Doğru oranı | Yıldız |
+| --- | --- |
+| Hepsi doğru | 3 |
+| %80 ve üzeri | 2 |
+| %60 ve üzeri | 1 |
+| %60'ın altı | 0 |
+
+Her doğru cevap 10 XP kazandırır ve günlük seriyi günceller.
+
+## Düello kuralları
+
+Düellolar 3 dakika sürer. Taçlar `record_duel` fonksiyonunda hesaplanır:
+
+- Daha çok doğru yapan 1 taç alır.
+- Daha çok soru çözen (hız) 1 taç alır.
+- Hiç yanlış yapmayan 1 taç alır.
+
+Taç farkına göre kupa değişir: kazanan `10 + 10 × fark` kupa alır, en fazla 30. Kaybeden aynı miktarı kaybeder. Antrenman maçları kupa değiştirmez.
+
+<Note>Şu an rakipler bottur ve arayüzde bot olarak gösterilir. Botun doğru yapma oranı kullanıcının kupasına göre %55 ile %85 arasında değişir.</Note>

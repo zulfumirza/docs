@@ -1,0 +1,63 @@
+---
+title: "Mimari ve veritabanı"
+description: "Netle'nin teknoloji yığını, Supabase tabloları, güvenlik kuralları ve sunucu fonksiyonları."
+keywords: ["netle", "supabase", "rls", "veritabanı"]
+icon: "database"
+---
+
+## Teknoloji
+
+| Katman | Kullanılan |
+| --- | --- |
+| Arayüz | React 19, TypeScript, Vite, Tailwind CSS v4, HeroUI v3, Motion |
+| Veri | Supabase (Postgres, Auth, Storage, Edge Functions), TanStack Query |
+| Ses | ElevenLabs Studio podcast API |
+| Yayın | Hostinger, `main` dalına her push'ta otomatik derleme |
+
+Supabase projesi `Netle` (bölge `eu-central-1`). İstemci yalnızca publishable key kullanır; yazma işlemleri güvenlik kuralları ve sunucu fonksiyonlarıyla sınırlıdır.
+
+## Tablolar
+
+| Tablo | İçerik | Erişim |
+| --- | --- | --- |
+| `subjects`, `units`, `lessons`, `questions` | Müfredat ve sorular | Herkes okur, yalnızca panelden yazılır |
+| `programs` | YÖK Atlas hedef programları | Herkes okur |
+| `profiles` | Ad, sınıf, alan, hedef, kupa, XP, seri | Kullanıcı kendi satırını okur; ad ve hedef alanlarını güncelleyebilir, puan alanlarını güncelleyemez |
+| `lesson_progress` | Ders başına en iyi yıldız | Kullanıcı kendi satırlarını okur |
+| `xp_events` | XP hareketleri (lig için) | Kullanıcı kendi satırlarını okur |
+| `duels` | Düello sonuçları | Kullanıcı kendi satırlarını okur |
+| `podcasts` | Podcast istekleri ve durumu | Kullanıcı kendi satırlarını okur |
+
+Yeni bir kullanıcı açıldığında `handle_new_user` tetikleyicisi boş bir profil oluşturur.
+
+## Sunucu fonksiyonları
+
+Puan değiştiren her işlem `security definer` bir fonksiyondan geçer, böylece istemci kupa veya XP'yi doğrudan yazamaz.
+
+| Fonksiyon | Ne yapar |
+| --- | --- |
+| `complete_lesson(lesson_id, correct, total)` | Yıldızı hesaplar, en iyi sonucu saklar, XP ve seri verir |
+| `record_duel(...)` | Taçları ve kupa değişimini (en fazla ±30) hesaplar, sonucu kaydeder |
+| `weekly_league()` | Bu haftanın ilk 30 kişisini ve kullanıcının kendisini döndürür |
+| `apply_placement(lesson_ids)` | Seviye sınavında doğru bilinen konuları geçildi olarak işaretler |
+
+## Müfredat ve sorular
+
+Veritabanında TYT'nin 8 dersi (Matematik, Türkçe, Geometri, Fizik, Kimya, Biyoloji, Tarih, Coğrafya), 65 ünite ve 131 konu var. Matematik'in Temel Kavramlar, Üslü Sayılar, Köklü Sayılar ve Çarpanlara Ayırma üniteleri için 95 özgün soru eklendi.
+
+Sorusu olmayan konular yolda "hazırlanıyor" olarak görünür ve ilerlemeyi engellemez. Yeni soru eklemek için `questions` tablosuna satır eklemek yeterli:
+
+```sql
+insert into public.questions (lesson_id, text, options, answer)
+values ('<lesson_id>', '3² + 4² = ?', array['7', '12', '25', '49'], 2);
+```
+
+`answer`, `options` dizisinde doğru şıkkın 0'dan başlayan sırasıdır.
+
+## Giriş
+
+Kullanıcılar misafir (anonim) hesapla girer; hesap tarayıcıya bağlıdır. Bunun için Supabase'de **Authentication › Sign In / Providers › Allow anonymous sign-ins** açık olmalıdır.
+
+## Kişisel PDF'ler
+
+Kütüphane'ye yüklenen PDF'ler tarayıcının IndexedDB'sinde saklanır, sunucuya gönderilmez.
